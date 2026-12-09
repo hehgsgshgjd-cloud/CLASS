@@ -181,7 +181,7 @@ function updateTimer() {
         const diff = parseTime(nextLesson.time) - nowMinutes;
         const h = Math.floor(diff / 60);
         const m = diff % 60;
-        timerEl.innerHTML = `⏰ Следующий урок: <b>${nextLesson.icon} ${nextLesson.name}</b><br><span class="time">${h > 0 ? h + 'ч ' : ''}${m} мин</span>`;
+        timerEl.innerHTML = `⏰ Следующий: <b>${nextLesson.icon} ${nextLesson.name}</b><br><span class="time">${h > 0 ? h + 'ч ' : ''}${m} мин</span>`;
     } else {
         timerEl.innerHTML = '✅ Уроки на сегодня закончились!';
     }
@@ -194,12 +194,8 @@ setInterval(updateTimer, 60000);
 renderSchedule();
 
 // ========== ДЗ ==========
-function getHomeworkKey(day, idx) {
-    return `hw_${day}_${idx}`;
-}
-function getHomework(day, idx) {
-    return localStorage.getItem(getHomeworkKey(day, idx));
-}
+function getHomeworkKey(day, idx) { return `hw_${day}_${idx}`; }
+function getHomework(day, idx) { return localStorage.getItem(getHomeworkKey(day, idx)); }
 function setHomework(day, idx, text) {
     if (text.trim()) localStorage.setItem(getHomeworkKey(day, idx), text);
     else localStorage.removeItem(getHomeworkKey(day, idx));
@@ -252,7 +248,6 @@ function renderHomework() {
     });
 }
 
-// Импорт из дневника
 document.getElementById('import-btn').onclick = () => {
     const text = document.getElementById('import-text').value;
     if (!text.trim()) return;
