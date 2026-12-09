@@ -1,24 +1,80 @@
-// ========== РАСПИСАНИЕ ==========
-const lessons = [
-    { time: '8:30', name: 'Математика' },
-    { time: '9:20', name: 'Русский язык' },
-    { time: '10:20', name: 'Физика' },
-    { time: '11:20', name: 'История' },
-    { time: '12:20', name: 'Английский' }
-];
+// ========== РАСПИСАНИЕ ПО ДНЯМ ==========
+const schedule = {
+    'Пн': [
+        { time: '8:30',  name: 'Математика' },
+        { time: '9:20',  name: 'Русский язык' },
+        { time: '10:20', name: 'Физика' },
+        { time: '11:20', name: 'История' },
+        { time: '12:20', name: 'Английский' }
+    ],
+    'Вт': [
+        { time: '8:30',  name: 'Химия' },
+        { time: '9:20',  name: 'Математика' },
+        { time: '10:20', name: 'Литература' },
+        { time: '11:20', name: 'География' }
+    ],
+    'Ср': [
+        { time: '8:30',  name: 'Биология' },
+        { time: '9:20',  name: 'Математика' },
+        { time: '10:20', name: 'Информатика' },
+        { time: '11:20', name: 'Русский язык' },
+        { time: '12:20', name: 'Музыка' }
+    ],
+    'Чт': [
+        { time: '8:30',  name: 'Физика' },
+        { time: '9:20',  name: 'История' },
+        { time: '10:20', name: 'Английский' },
+        { time: '11:20', name: 'Математика' }
+    ],
+    'Пт': [
+        { time: '8:30',  name: 'Литература' },
+        { time: '9:20',  name: 'Химия' },
+        { time: '10:20', name: 'Спорт' },
+        { time: '11:20', name: 'Информатика' }
+    ]
+};
 
+const dayKeys = ['Пн','Вт','Ср','Чт','Пт'];
+const dayTabs = document.getElementById('day-tabs');
 const lessonsList = document.getElementById('lessons-list');
-lessons.forEach(l => {
-    const li = document.createElement('li');
-    li.innerHTML = `<span>${l.time}</span><span>${l.name}</span>`;
-    lessonsList.appendChild(li);
-});
-
 const weekDates = document.getElementById('week-dates');
-const today = new Date();
-const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
-weekDates.textContent = `${dayNames[today.getDay()]}, ${today.toLocaleDateString('ru-RU')}`;
 
+// Определяем текущий день
+const today = new Date();
+const jsDay = today.getDay(); // 0=Вс ... 6=Сб
+const fullNames = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+weekDates.textContent = `${fullNames[jsDay]}, ${today.toLocaleDateString('ru-RU')}`;
+const currentDayKey = (jsDay >= 1 && jsDay <= 5) ? dayKeys[jsDay - 1] : 'Пн';
+
+let activeDay = currentDayKey;
+
+function renderTabs() {
+    dayTabs.innerHTML = '';
+    dayKeys.forEach(d => {
+        const btn = document.createElement('button');
+        btn.className = 'day-tab' + (d === activeDay ? ' active' : '') + (d === currentDayKey ? ' today' : '');
+        btn.textContent = d;
+        btn.onclick = () => { activeDay = d; renderTabs(); renderLessons(); };
+        dayTabs.appendChild(btn);
+    });
+}
+
+function renderLessons() {
+    lessonsList.innerHTML = '';
+    const list = schedule[activeDay] || [];
+    if (list.length === 0) {
+        lessonsList.innerHTML = '<div class="empty-day">🎉 Выходной!</div>';
+        return;
+    }
+    list.forEach(l => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="name">${l.name}</span><span class="time">${l.time}</span>`;
+        lessonsList.appendChild(li);
+    });
+}
+
+renderTabs();
+renderLessons();
 // ========== НАВИГАЦИЯ ==========
 const screens = {
     schedule: document.getElementById('schedule-screen'),
