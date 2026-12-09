@@ -9,21 +9,45 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="card">
-        <div class="card-header">
-            <h1>Мое расписание</h1>
-            <div class="week-dates" id="week-dates">
-                <!-- Даты недели будут добавлены через JS -->
+    <!-- Главный экран с расписанием -->
+    <div id="schedule-screen">
+        <div class="card">
+            <div class="card-header">
+                <h1>Мое расписание</h1>
+                <div class="week-dates" id="week-dates"></div>
             </div>
-        </div>
-        <ul class="lessons-list" id="lessons-list">
-            <!-- Уроки будут добавлены через JS -->
-        </ul>
-        <div class="card-footer">
-            <span class="emoji">📚</span>
-            <span>Хорошего учебного дня!</span>
+            <ul class="lessons-list" id="lessons-list"></ul>
+            <div class="card-footer">
+                <span class="emoji">📚</span>
+                <span>Хорошего учебного дня!</span>
+            </div>
+            <!-- Кнопка игры -->
+            <button class="game-btn" onclick="showGame()">🎮 Играть</button>
         </div>
     </div>
+
+    <!-- Экран игры -->
+    <div id="game-screen" class="hidden">
+        <div class="card">
+            <div class="card-header">
+                <h1>Найди пару 🎮</h1>
+                <div class="game-stats">
+                    <span>Ходы: <span id="moves">0</span></span>
+                    <span>Время: <span id="timer">0</span>с</span>
+                </div>
+            </div>
+            <div class="game-board" id="game-board"></div>
+            <div class="game-controls">
+                <button class="restart-btn" onclick="restartGame()">🔄 Новая игра</button>
+                <button class="back-btn" onclick="showSchedule()">← Назад</button>
+            </div>
+            <div id="win-message" class="hidden">
+                <h2>🎉 Победа!</h2>
+                <p>Ты нашёл все пары за <span id="final-moves">0</span> ходов и <span id="final-time">0</span> секунд!</p>
+            </div>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>
