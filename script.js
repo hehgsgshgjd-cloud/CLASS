@@ -152,3 +152,132 @@ function renderLessons() {
 // Инициализация
 renderWeekDates();
 renderLessons();
+// === ИГРА "НАЙДИ ПАРУ" ===
+
+let cards = [];
+let flippedCards = [];
+let matchedPairs = 0;
+let moves = 0;
+let timer = 0;
+let timerInterval;
+let isLocked = false;
+
+const emojis = ['🎮', '🎯', '🎲', '🎨', '🎭', '🎪', '🎬', '🎸'];
+
+function showGame() {
+    document.getElementById('schedule-screen').classList.add('hidden');
+    document.getElementById('game-screen').classList.remove('hidden');
+    initGame();
+}
+
+function showSchedule() {
+    document.getElementById('game-screen').classList.add('hidden');
+    document.getElementById('schedule-screen').classList.remove('hidden');
+    clearInterval(timerInterval);
+}
+
+function initGame() {
+    const gameBoard = document.getElementById('game-board');
+    gameBoard.innerHTML = '';
+    
+    // Создаём пары эмодзи
+    const gameEmojis = [...emojis, ...emojis];
+    cards = shuffleArray(gameEmojis);
+    
+    // Создаём карточки
+    cards.forEach((emoji, index) => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        card.dataset.index = index;
+        card.dataset.emoji = emoji;
+        card.addEventListener('click', flipCard);
+        gameBoard.appendChild(card);
+    });
+    
+    // Сброс статистики
+    matchedPairs = 0;
+    moves = 0;
+    timer = 0;
+    flippedCards = [];
+    isLocked = false;
+    
+    updateStats();
+    document.getElementById('win-message').classList.add('hidden');
+    
+    // Запуск таймера
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timer++;
+        document.getElementById('timer').textContent = timer;
+    }, 1000);
+}
+
+function flipCard() {
+    if (isLocked) return;
+    if (this.classList.contains('flipped')) return;
+    if (this.classList.contains('matched')) return;
+    
+    this.classList.add('flipped');
+    this.textContent = this.dataset.emoji;
+    flippedCards.push(this);
+    
+    if (flippedCards.length === 2) {
+        moves++;
+        updateStats();
+        checkMatch();
+    }
+}
+
+function checkMatch() {
+    isLocked = true;
+    const [card1, card2] = flippedCards;
+    
+    if (card1.dataset.emoji === card2.dataset.emoji) {
+        // Совпадение!
+        setTimeout(() => {
+            card1.classList.add('matched');
+            card2.classList.add('matched');
+            matchedPairs++;
+            flippedCards = [];
+            isLocked = false;
+            
+            if (matchedPairs === emojis.length) {
+                gameWon();
+            }
+        }, 500);
+    } else {
+        // Не совпало
+        setTimeout(() => {
+            card1.classList.remove('flipped');
+            card2.classList.remove('flipped');
+            card1.textContent = '';
+            card2.textContent = '';
+            flippedCards = [];
+            isLocked = false;
+        }, 1000);
+    }
+}
+
+function gameWon() {
+    clearInterval(timerInterval);
+    document.getElementById('final-moves').textContent = moves;
+    document.getElementById('final-time').textContent = timer;
+    document.getElementById('win-message').classList.remove('hidden');
+}
+
+function restartGame() {
+    initGame();
+}
+
+function updateStats() {
+    document.getElementById('moves').textContent = moves;
+}
+
+function shuffleArray(array) {
+    const newArray = [...array];
+    for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+    }
+    return newArray;
+}
