@@ -2,8 +2,9 @@
   "name": "Мое расписание",
   "short_name": "Расписание",
   "description": "Расписание уроков на неделю",
-  "start_url": "/index.html",
+  "start_url": "./index.html",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#3b82f6",
   "icons": [
