@@ -1,283 +1,193 @@
-// Время начала уроков
-const lessonTimes = [
-    { start: '8:00', end: '8:45' },
-    { start: '9:05', end: '9:50' },
-    { start: '10:00', end: '10:45' },
-    { start: '10:55', end: '11:40' },
-    { start: '12:00', end: '12:45' },
-    { start: '13:05', end: '13:50' },
-    { start: '14:00', end: '14:45' }
+// ========== РАСПИСАНИЕ ==========
+const lessons = [
+    { time: '8:30', name: 'Математика' },
+    { time: '9:20', name: 'Русский язык' },
+    { time: '10:20', name: 'Физика' },
+    { time: '11:20', name: 'История' },
+    { time: '12:20', name: 'Английский' }
 ];
 
-// Расписание уроков на неделю (пн-сб)
-const schedule = {
-    1: [
-        'Разговоры о важном',
-        'Физкультура',
-        'Физкультура',
-        'Алгебра',
-        'Русский язык',
-        'История',
-        'Биология'
-    ],
-    2: [
-        'Физика',
-        'Литература',
-        'Геометрия',
-        'Химия',
-        'Иностранный язык',
-        'География',
-        'Музыка'
-    ],
-    3: [
-        'Иностранный язык',
-        'Русская словесность',
-        'История',
-        'Биология',
-        'ОБЗР',
-        'Алгебра',
-        'Математическая логика'
-    ],
-    4: [
-        'Химия',
-        'География',
-        'Русский язык',
-        'Литература',
-        'Физика',
-        'Геометрия',
-        'Вероятность и статистика'
-    ],
-    5: [
-        'История',
-        'Информатика',
-        'Труды',
-        'Иностранный язык',
-        'Русский язык',
-        'Алгебра'
-    ],
-    6: []  // Суббота — выходной
+const lessonsList = document.getElementById('lessons-list');
+lessons.forEach(lesson => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${lesson.time}</span><span>${lesson.name}</span>`;
+    lessonsList.appendChild(li);
+});
+
+const weekDates = document.getElementById('week-dates');
+const today = new Date();
+const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+weekDates.textContent = `${dayNames[today.getDay()]}, ${today.toLocaleDateString('ru-RU')}`;
+
+// ========== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ==========
+const scheduleScreen = document.getElementById('schedule-screen');
+const gameScreen = document.getElementById('game-screen');
+const toGameBtn = document.getElementById('to-game-btn');
+const toScheduleBtn = document.getElementById('to-schedule-btn');
+
+toGameBtn.addEventListener('click', () => {
+    scheduleScreen.style.display = 'none';
+    gameScreen.style.display = 'block';
+    startGame();
+});
+
+toScheduleBtn.addEventListener('click', () => {
+    gameScreen.style.display = 'none';
+    scheduleScreen.style.display = 'block';
+    stopGame();
+});
+
+// ========== ИГРА ДИНОЗАВРИК ==========
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+
+let gameRunning = false;
+let animationId;
+let score = 0;
+let gameSpeed = 3;
+
+const dino = {
+    x: 30,
+    y: 100,
+    width: 30,
+    height: 30,
+    jumping: false,
+    jumpVelocity: 0,
+    gravity: 0.8,
+    jumpPower: -12
 };
 
-// Названия дней недели (короткие)
-const dayNamesShort = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+let obstacles = [];
+let obstacleTimer = 0;
 
-// Текущая выбранная дата
-let selectedDate = new Date();
-
-// Функция для получения даты по смещению от текущей
-function getDateByOffset(offset) {
-    const date = new Date();
-    date.setDate(date.getDate() + offset);
-    return date;
+function startGame() {
+    if (gameRunning) return;
+    gameRunning = true;
+    score = 0;
+    gameSpeed = 3;
+    dino.y = 100;
+    dino.jumping = false;
+    obstacles = [];
+    scoreEl.textContent = score;
+    gameLoop();
 }
 
-// Функция для форматирования даты
-function formatDate(date) {
-    const day = date.getDate();
-    const month = date.toLocaleDateString('ru-RU', { month: 'short' });
-    return `${day} ${month}`;
+function stopGame() {
+    gameRunning = false;
+    if (animationId) cancelAnimationFrame(animationId);
 }
 
-// Функция для рендера кнопок с датами
-function renderWeekDates() {
-    const weekDatesContainer = document.getElementById('week-dates');
-    weekDatesContainer.innerHTML = '';
-    
-    // Показываем 7 дней: от -3 до +3 от текущего дня
-    for (let i = -3; i <= 3; i++) {
-        const date = getDateByOffset(i);
-        const dayOfWeek = date.getDay();
-        
-        // Пропускаем воскресенье (0)
-        if (dayOfWeek === 0) continue;
-        
-        const btn = document.createElement('button');
-        btn.className = 'date-btn';
-        btn.textContent = `${dayNamesShort[dayOfWeek]}, ${formatDate(date)}`;
-        
-        // Помечаем выходные (суббота = 6)
-        if (dayOfWeek === 6) {
-            btn.classList.add('weekend');
-        }
-        
-        // Помечаем активную дату
-        if (date.toDateString() === selectedDate.toDateString()) {
-            btn.classList.add('active');
-        }
-        
-        btn.addEventListener('click', () => {
-            selectedDate = date;
-            renderWeekDates();
-            renderLessons();
-        });
-        
-        weekDatesContainer.appendChild(btn);
+function jump() {
+    if (!dino.jumping && gameRunning) {
+        dino.jumping = true;
+        dino.jumpVelocity = dino.jumpPower;
     }
 }
 
-// Функция для рендера уроков
-function renderLessons() {
-    const dayOfWeek = selectedDate.getDay();
-    const todayLessons = schedule[dayOfWeek] || [];
-    
-    const lessonsList = document.getElementById('lessons-list');
-    lessonsList.innerHTML = '';
-    
-    if (todayLessons.length === 0) {
-        lessonsList.innerHTML = '<li class="empty-day">В этот день уроков нет — можно отдохнуть! 🎉</li>';
-    } else {
-        todayLessons.forEach((lesson, index) => {
-            const li = document.createElement('li');
-            
-            const lessonInfo = document.createElement('div');
-            lessonInfo.className = 'lesson-info';
-            
-            const lessonName = document.createElement('div');
-            lessonName.className = 'lesson-name';
-            lessonName.textContent = lesson;
-            
-            const lessonTime = document.createElement('div');
-            lessonTime.className = 'lesson-time';
-            lessonTime.textContent = `${lessonTimes[index].start} - ${lessonTimes[index].end}`;
-            
-            lessonInfo.appendChild(lessonName);
-            lessonInfo.appendChild(lessonTime);
-            li.appendChild(lessonInfo);
-            
-            lessonsList.appendChild(li);
-        });
+canvas.addEventListener('click', jump);
+canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    jump();
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && gameScreen.style.display !== 'none') {
+        e.preventDefault();
+        jump();
     }
-}
+});
 
-// Инициализация
-renderWeekDates();
-renderLessons();
-// === ИГРА "НАЙДИ ПАРУ" ===
+function update() {
+    // Динозавр
+    if (dino.jumping) {
+        dino.jumpVelocity += dino.gravity;
+        dino.y += dino.jumpVelocity;
+        if (dino.y >= 100) {
+            dino.y = 100;
+            dino.jumping = false;
+            dino.jumpVelocity = 0;
+        }
+    }
 
-let cards = [];
-let flippedCards = [];
-let matchedPairs = 0;
-let moves = 0;
-let timer = 0;
-let timerInterval;
-let isLocked = false;
+    // Препятствия
+    obstacleTimer++;
+    if (obstacleTimer > 60 + Math.random() * 60) {
+        obstacles.push({
+            x: canvas.width,
+            y: 110,
+            width: 20,
+            height: 20
+        });
+        obstacleTimer = 0;
+    }
 
-const emojis = ['🎮', '🎯', '🎲', '🎨', '🎭', '🎪', '🎬', '🎸'];
-
-function showGame() {
-    document.getElementById('schedule-screen').classList.add('hidden');
-    document.getElementById('game-screen').classList.remove('hidden');
-    initGame();
-}
-
-function showSchedule() {
-    document.getElementById('game-screen').classList.add('hidden');
-    document.getElementById('schedule-screen').classList.remove('hidden');
-    clearInterval(timerInterval);
-}
-
-function initGame() {
-    const gameBoard = document.getElementById('game-board');
-    gameBoard.innerHTML = '';
-    
-    // Создаём пары эмодзи
-    const gameEmojis = [...emojis, ...emojis];
-    cards = shuffleArray(gameEmojis);
-    
-    // Создаём карточки
-    cards.forEach((emoji, index) => {
-        const card = document.createElement('div');
-        card.className = 'game-card';
-        card.dataset.index = index;
-        card.dataset.emoji = emoji;
-        card.addEventListener('click', flipCard);
-        gameBoard.appendChild(card);
+    obstacles.forEach(obs => {
+        obs.x -= gameSpeed;
     });
-    
-    // Сброс статистики
-    matchedPairs = 0;
-    moves = 0;
-    timer = 0;
-    flippedCards = [];
-    isLocked = false;
-    
-    updateStats();
-    document.getElementById('win-message').classList.add('hidden');
-    
-    // Запуск таймера
-    clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
-        timer++;
-        document.getElementById('timer').textContent = timer;
-    }, 1000);
-}
 
-function flipCard() {
-    if (isLocked) return;
-    if (this.classList.contains('flipped')) return;
-    if (this.classList.contains('matched')) return;
-    
-    this.classList.add('flipped');
-    this.textContent = this.dataset.emoji;
-    flippedCards.push(this);
-    
-    if (flippedCards.length === 2) {
-        moves++;
-        updateStats();
-        checkMatch();
+    obstacles = obstacles.filter(obs => obs.x + obs.width > 0);
+
+    // Столкновение
+    for (let obs of obstacles) {
+        if (dino.x < obs.x + obs.width &&
+            dino.x + dino.width > obs.x &&
+            dino.y < obs.y + obs.height &&
+            dino.y + dino.height > obs.y) {
+            gameOver();
+            return;
+        }
     }
+
+    // Счёт
+    score++;
+    if (score % 100 === 0) gameSpeed += 0.5;
+    scoreEl.textContent = Math.floor(score / 10);
 }
 
-function checkMatch() {
-    isLocked = true;
-    const [card1, card2] = flippedCards;
-    
-    if (card1.dataset.emoji === card2.dataset.emoji) {
-        // Совпадение!
-        setTimeout(() => {
-            card1.classList.add('matched');
-            card2.classList.add('matched');
-            matchedPairs++;
-            flippedCards = [];
-            isLocked = false;
-            
-            if (matchedPairs === emojis.length) {
-                gameWon();
-            }
-        }, 500);
-    } else {
-        // Не совпало
-        setTimeout(() => {
-            card1.classList.remove('flipped');
-            card2.classList.remove('flipped');
-            card1.textContent = '';
-            card2.textContent = '';
-            flippedCards = [];
-            isLocked = false;
-        }, 1000);
-    }
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Земля
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(0, 130, canvas.width, 20);
+
+    // Динозавр
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(dino.x, dino.y, dino.width, dino.height);
+    ctx.fillStyle = 'white';
+    ctx.fillRect(dino.x + 20, dino.y + 5, 5, 5);
+
+    // Препятствия
+    ctx.fillStyle = '#ef4444';
+    obstacles.forEach(obs => {
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+    });
 }
 
-function gameWon() {
-    clearInterval(timerInterval);
-    document.getElementById('final-moves').textContent = moves;
-    document.getElementById('final-time').textContent = timer;
-    document.getElementById('win-message').classList.remove('hidden');
+function gameLoop() {
+    if (!gameRunning) return;
+    update();
+    draw();
+    animationId = requestAnimationFrame(gameLoop);
 }
 
-function restartGame() {
-    initGame();
+function gameOver() {
+    gameRunning = false;
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Игра окончена!', canvas.width / 2, canvas.height / 2 - 10);
+    ctx.font = '16px sans-serif';
+    ctx.fillText('Нажми для рестарта', canvas.width / 2, canvas.height / 2 + 20);
+
+    canvas.onclick = () => {
+        canvas.onclick = jump;
+        startGame();
+    };
 }
 
-function updateStats() {
-    document.getElementById('moves').textContent = moves;
-}
-
-function shuffleArray(array) {
-    const newArray = [...array];
-    for (let i = newArray.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
-    }
-    return newArray;
-}
+// Начальная отрисовка
+draw();
