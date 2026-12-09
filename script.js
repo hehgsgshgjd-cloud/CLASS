@@ -1,80 +1,123 @@
-// ========== РАСПИСАНИЕ ПО ДНЯМ ==========
-const schedule = {
+// ========== РАСПИСАНИЕ ==========
+const scheduleData = {
     'Пн': [
-        { time: '8:30',  name: 'Математика' },
-        { time: '9:20',  name: 'Русский язык' },
+        { time: '8:30', name: 'Математика' },
+        { time: '9:20', name: 'Русский язык' },
         { time: '10:20', name: 'Физика' },
         { time: '11:20', name: 'История' },
         { time: '12:20', name: 'Английский' }
     ],
     'Вт': [
-        { time: '8:30',  name: 'Химия' },
-        { time: '9:20',  name: 'Математика' },
-        { time: '10:20', name: 'Литература' },
-        { time: '11:20', name: 'География' }
+        { time: '8:30', name: 'Литература' },
+        { time: '9:20', name: 'Математика' },
+        { time: '10:20', name: 'Биология' },
+        { time: '11:20', name: 'География' },
+        { time: '12:20', name: 'Физкультура' }
     ],
     'Ср': [
-        { time: '8:30',  name: 'Биология' },
-        { time: '9:20',  name: 'Математика' },
-        { time: '10:20', name: 'Информатика' },
-        { time: '11:20', name: 'Русский язык' },
-        { time: '12:20', name: 'Музыка' }
+        { time: '8:30', name: 'Математика' },
+        { time: '9:20', name: 'Русский язык' },
+        { time: '10:20', name: 'Физика' },
+        { time: '11:20', name: 'История' },
+        { time: '12:20', name: 'Английский' }
     ],
     'Чт': [
-        { time: '8:30',  name: 'Физика' },
-        { time: '9:20',  name: 'История' },
-        { time: '10:20', name: 'Английский' },
-        { time: '11:20', name: 'Математика' }
+        { time: '8:30', name: 'Химия' },
+        { time: '9:20', name: 'Математика' },
+        { time: '10:20', name: 'Русский язык' },
+        { time: '11:20', name: 'Информатика' },
+        { time: '12:20', name: 'Музыка' }
     ],
     'Пт': [
-        { time: '8:30',  name: 'Литература' },
-        { time: '9:20',  name: 'Химия' },
-        { time: '10:20', name: 'Спорт' },
-        { time: '11:20', name: 'Информатика' }
+        { time: '8:30', name: 'Физика' },
+        { time: '9:20', name: 'Литература' },
+        { time: '10:20', name: 'Математика' },
+        { time: '11:20', name: 'Английский' },
+        { time: '12:20', name: 'ОБЖ' }
+    ],
+    'Сб': [
+        { time: '8:30', name: 'Русский язык' },
+        { time: '9:20', name: 'Математика' },
+        { time: '10:20', name: 'История' }
     ]
 };
 
-const dayKeys = ['Пн','Вт','Ср','Чт','Пт'];
-const dayTabs = document.getElementById('day-tabs');
+const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const dayNamesFull = {
+    'Пн': 'Понедельник',
+    'Вт': 'Вторник',
+    'Ср': 'Среда',
+    'Чт': 'Четверг',
+    'Пт': 'Пятница',
+    'Сб': 'Суббота'
+};
+
+let weekOffset = 0;
 const lessonsList = document.getElementById('lessons-list');
-const weekDates = document.getElementById('week-dates');
 
-// Определяем текущий день
-const today = new Date();
-const jsDay = today.getDay(); // 0=Вс ... 6=Сб
-const fullNames = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
-weekDates.textContent = `${fullNames[jsDay]}, ${today.toLocaleDateString('ru-RU')}`;
-const currentDayKey = (jsDay >= 1 && jsDay <= 5) ? dayKeys[jsDay - 1] : 'Пн';
-
-let activeDay = currentDayKey;
-
-function renderTabs() {
-    dayTabs.innerHTML = '';
-    dayKeys.forEach(d => {
-        const btn = document.createElement('button');
-        btn.className = 'day-tab' + (d === activeDay ? ' active' : '') + (d === currentDayKey ? ' today' : '');
-        btn.textContent = d;
-        btn.onclick = () => { activeDay = d; renderTabs(); renderLessons(); };
-        dayTabs.appendChild(btn);
-    });
+function getMonday(d) {
+    const date = new Date(d);
+    const day = date.getDay();
+    const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+    return new Date(date.setDate(diff));
 }
 
-function renderLessons() {
+function formatDate(date) {
+    return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+}
+
+function renderSchedule() {
     lessonsList.innerHTML = '';
-    const list = schedule[activeDay] || [];
-    if (list.length === 0) {
-        lessonsList.innerHTML = '<div class="empty-day">🎉 Выходной!</div>';
-        return;
-    }
-    list.forEach(l => {
-        const li = document.createElement('li');
-        li.innerHTML = `<span class="name">${l.name}</span><span class="time">${l.time}</span>`;
-        lessonsList.appendChild(li);
+    const monday = getMonday(new Date());
+    monday.setDate(monday.getDate() + weekOffset * 7);
+    
+    const today = new Date();
+    const todayDay = dayNames[today.getDay()];
+    
+    const weekDays = ['Пн','Вт','Ср','Чт','Пт','Сб'];
+    
+    weekDays.forEach(day => {
+        const daySection = document.createElement('div');
+        daySection.className = 'day-section';
+        
+        const isToday = day === todayDay && weekOffset === 0;
+        
+        const header = document.createElement('div');
+        header.className = 'day-header' + (isToday ? ' today' : '');
+        header.textContent = `${dayNamesFull[day]} ${isToday ? '(сегодня)' : ''}`;
+        daySection.appendChild(header);
+        
+        const lessons = scheduleData[day] || [];
+        if (lessons.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'no-lessons';
+            empty.textContent = 'Нет уроков';
+            daySection.appendChild(empty);
+        } else {
+            const ul = document.createElement('ul');
+            ul.className = 'day-lessons';
+            lessons.forEach(l => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>${l.time}</span><span>${l.name}</span>`;
+                ul.appendChild(li);
+            });
+            daySection.appendChild(ul);
+        }
+        
+        lessonsList.appendChild(daySection);
     });
+    
+    const weekEnd = new Date(monday);
+    weekEnd.setDate(weekEnd.getDate() + 5);
+    document.getElementById('current-week-label').textContent = 
+        `${formatDate(monday)} — ${formatDate(weekEnd)}`;
 }
 
-renderTabs();
-renderLessons();
+document.getElementById('prev-week').onclick = () => { weekOffset--; renderSchedule(); };
+document.getElementById('next-week').onclick = () => { weekOffset++; renderSchedule(); };
+
+renderSchedule();
+
 // ========== НАВИГАЦИЯ ==========
 const screens = {
     schedule: document.getElementById('schedule-screen'),
@@ -86,7 +129,6 @@ const screens = {
 let currentGame = null;
 
 function showScreen(name) {
-    // Остановить текущую игру
     if (currentGame === 'dino') stopDino();
     if (currentGame === 'blockblast') resetBlockBlast();
 
@@ -154,20 +196,17 @@ function initBlockBlast() {
 
     function drawGrid() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        // Фон сетки
         for (let y = 0; y < SIZE; y++) {
             for (let x = 0; x < SIZE; x++) {
                 ctx.fillStyle = '#f1f5f9';
                 ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
             }
         }
-        // Заполненные клетки
         for (let y = 0; y < SIZE; y++) {
             for (let x = 0; x < SIZE; x++) {
                 if (grid[y][x]) {
                     ctx.fillStyle = grid[y][x];
                     ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
-                    // Блик
                     ctx.fillStyle = 'rgba(255,255,255,0.3)';
                     ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, 4);
                 }
@@ -228,7 +267,6 @@ function initBlockBlast() {
             });
         });
         let cleared = 0;
-        // Горизонтальные линии
         for (let y = SIZE - 1; y >= 0; y--) {
             if (grid[y].every(c => c)) {
                 grid.splice(y, 1);
@@ -237,7 +275,6 @@ function initBlockBlast() {
                 y++;
             }
         }
-        // Вертикальные линии
         for (let x = 0; x < SIZE; x++) {
             if (grid.every(row => row[x])) {
                 for (let y = 0; y < SIZE; y++) grid[y][x] = null;
@@ -340,15 +377,12 @@ function initDino() {
         if (!running) return;
         ctx.clearRect(0, 0, W, H);
 
-        // Небо
         ctx.fillStyle = '#e0f2fe';
         ctx.fillRect(0, 0, W, H - 20);
 
-        // Земля
         ctx.fillStyle = '#94a3b8';
         ctx.fillRect(0, H - 20, W, 20);
 
-        // Дино
         if (dino.jumping) {
             dino.vy += GRAVITY;
             dino.y += dino.vy;
@@ -358,16 +392,13 @@ function initDino() {
                 dino.vy = 0;
             }
         }
-        // Тело
         ctx.fillStyle = '#3b82f6';
         ctx.fillRect(dino.x, dino.y, dino.w, dino.h);
-        // Глаз
         ctx.fillStyle = 'white';
         ctx.fillRect(dino.x + 16, dino.y + 6, 5, 5);
         ctx.fillStyle = 'black';
         ctx.fillRect(dino.x + 18, dino.y + 7, 3, 3);
 
-        // Препятствия (кактусы)
         timer++;
         if (timer > 50 + Math.random() * 60) {
             const h = 15 + Math.random() * 15;
@@ -376,7 +407,6 @@ function initDino() {
         }
         obstacles.forEach(o => {
             o.x -= speed;
-            // Кактус
             ctx.fillStyle = '#10b981';
             ctx.fillRect(o.x, o.y, o.w, o.h);
             ctx.fillStyle = '#059669';
@@ -384,7 +414,6 @@ function initDino() {
         });
         obstacles = obstacles.filter(o => o.x + o.w > 0);
 
-        // Столкновение
         for (let o of obstacles) {
             if (dino.x < o.x + o.w - 3 && dino.x + dino.w > o.x + 3 &&
                 dino.y < o.y + o.h && dino.y + dino.h > o.y) {
