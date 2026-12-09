@@ -9,8 +9,18 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+    <!-- ГЛАВНЫЙ ЭКРАН -->
     <div class="screen" id="schedule-screen">
-        <div class="card">
+        <div class="top-bar">
+            <div class="timer-box" id="next-lesson-timer">
+                <div class="timer-label">До следующего урока</div>
+                <div class="timer-value" id="timer-value">--:--</div>
+            </div>
+            <button class="theme-toggle" id="theme-toggle">🌙</button>
+        </div>
+
+        <div class="card glass">
             <div class="card-header">
                 <h1>📅 Мое расписание</h1>
                 <div class="week-selector">
@@ -25,32 +35,113 @@
                 <span>Хорошего учебного дня!</span>
             </div>
         </div>
-        <div class="button-wrapper">
-            <button class="play-button" id="to-games-btn">🎮 ИГРАТЬ</button>
+
+        <div class="menu-grid">
+            <button class="menu-btn glass" id="to-hw-btn">
+                <div class="menu-icon">📝</div>
+                <div class="menu-text">ДЗ</div>
+            </button>
+            <button class="menu-btn glass" id="to-tests-btn">
+                <div class="menu-icon">🧠</div>
+                <div class="menu-text">Тесты</div>
+            </button>
+            <button class="menu-btn glass" id="to-wheel-btn">
+                <div class="menu-icon">🎡</div>
+                <div class="menu-text">Колесо</div>
+            </button>
+            <button class="menu-btn glass" id="to-games-btn">
+                <div class="menu-icon">🎮</div>
+                <div class="menu-text">Игры</div>
+            </button>
         </div>
     </div>
 
+    <!-- ДОМАШНЕЕ ЗАДАНИЕ -->
+    <div class="screen" id="hw-screen" style="display:none;">
+        <div class="card glass">
+            <div class="card-header">
+                <h1>📝 Домашнее задание</h1>
+            </div>
+            <div id="hw-list"></div>
+            <button class="nav-btn secondary" id="back-from-hw">← Назад</button>
+        </div>
+    </div>
+
+    <!-- ТЕСТЫ - МЕНЮ -->
+    <div class="screen" id="tests-menu-screen" style="display:none;">
+        <div class="card glass">
+            <div class="card-header">
+                <h1>🧠 Мини-тесты</h1>
+                <p class="subtitle">Выбери предмет</p>
+            </div>
+            <div class="subjects-grid">
+                <button class="subject-btn glass" data-subject="math">🧮 Математика</button>
+                <button class="subject-btn glass" data-subject="russian">📖 Русский</button>
+                <button class="subject-btn glass" data-subject="english">🇬🇧 Английский</button>
+                <button class="subject-btn glass" data-subject="physics">⚛️ Физика</button>
+                <button class="subject-btn glass" data-subject="history">🏛️ История</button>
+                <button class="subject-btn glass" data-subject="random">🎲 Случайный</button>
+            </div>
+            <button class="nav-btn secondary" id="back-from-tests-menu">← Назад</button>
+        </div>
+    </div>
+
+    <!-- ТЕСТЫ - ИГРА -->
+    <div class="screen" id="test-screen" style="display:none;">
+        <div class="card glass">
+            <div class="test-header">
+                <div class="test-progress">Вопрос <span id="test-current">1</span>/<span id="test-total">5</span></div>
+                <div class="test-score">Очки: <span id="test-score">0</span></div>
+            </div>
+            <div class="test-question" id="test-question"></div>
+            <div class="test-answers" id="test-answers"></div>
+            <div class="test-result" id="test-result" style="display:none;"></div>
+            <button class="nav-btn secondary" id="back-from-test">← Выйти</button>
+        </div>
+    </div>
+
+    <!-- КОЛЕСО ФОРТУНЫ -->
+    <div class="screen" id="wheel-screen" style="display:none;">
+        <div class="card glass">
+            <div class="card-header">
+                <h1>🎡 Колесо фортуны</h1>
+                <div class="wheel-score">Баланс: <span id="wheel-balance">0</span> 💎</div>
+            </div>
+            <div class="wheel-container">
+                <canvas id="wheel-canvas" width="300" height="300"></canvas>
+                <div class="wheel-pointer">▼</div>
+            </div>
+            <button class="nav-btn" id="spin-btn">🎯 КРУТИТЬ</button>
+            <div class="wheel-result" id="wheel-result"></div>
+            <button class="nav-btn secondary" id="back-from-wheel">← Назад</button>
+        </div>
+    </div>
+
+    <!-- МЕНЮ ИГР -->
     <div class="screen" id="games-menu-screen" style="display:none;">
-        <div class="card">
-            <div class="card-header"><h1>Выбери игру</h1></div>
+        <div class="card glass">
+            <div class="card-header">
+                <h1>🎮 Выбери игру</h1>
+            </div>
             <div class="games-grid">
-                <button class="game-card-btn" id="to-blockblast-btn">
+                <button class="game-card-btn glass" id="to-blockblast-btn">
                     <div class="game-icon">🟦</div>
                     <div class="game-name">Block Blast</div>
                     <div class="game-desc">Головоломка</div>
                 </button>
-                <button class="game-card-btn" id="to-dino-btn">
+                <button class="game-card-btn glass" id="to-dino-btn">
                     <div class="game-icon">🦖</div>
                     <div class="game-name">Динозаврик</div>
                     <div class="game-desc">Раннер</div>
                 </button>
             </div>
-            <button class="nav-btn secondary" id="back-to-schedule-btn">← Расписание</button>
+            <button class="nav-btn secondary" id="back-to-schedule-btn">← Назад</button>
         </div>
     </div>
 
+    <!-- BLOCK BLAST -->
     <div class="screen" id="blockblast-screen" style="display:none;">
-        <div class="game-container">
+        <div class="game-container glass">
             <div class="game-header">
                 <h1>🟦 Block Blast</h1>
                 <div class="score-display">Счёт: <span id="bb-score">0</span></div>
@@ -63,8 +154,9 @@
         </div>
     </div>
 
+    <!-- ДИНОЗАВРИК -->
     <div class="screen" id="dino-screen" style="display:none;">
-        <div class="game-container">
+        <div class="game-container glass">
             <div class="game-header">
                 <h1>🦖 Динозаврик</h1>
                 <div class="score-display">Счёт: <span id="dino-score">0</span></div>
