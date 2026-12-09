@@ -6,7 +6,7 @@ body {
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     padding: 16px;
 }
 
@@ -43,7 +43,7 @@ body {
 }
 .emoji { font-size: 20px; }
 
-/* === Кнопки === */
+/* === Кнопки навигации === */
 .nav-btn {
     width: 100%;
     margin-top: 16px;
@@ -79,6 +79,7 @@ body {
     cursor: pointer;
     text-align: center;
     transition: all 0.2s;
+    font-family: inherit;
 }
 .game-card-btn:active {
     transform: scale(0.95);
@@ -140,18 +141,16 @@ canvas {
     height: 60px;
     cursor: grab;
 }
-/* === Обёртка для кнопки === */
+
+/* === КНОПКА ИГРАТЬ (исправлено!) === */
 .button-wrapper {
     width: 100%;
-    max-width: 400px;
     margin-top: 20px;
-    padding: 0 16px;
 }
 
-/* === Большая кнопка Играть === */
 .play-button {
     width: 100%;
-    padding: 20px;
+    padding: 22px;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     border: none;
@@ -159,18 +158,13 @@ canvas {
     font-size: 22px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
-    transition: all 0.2s;
-    text-transform: uppercase;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.5);
     letter-spacing: 1px;
-}
-
-.play-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(102, 126, 234, 0.5);
+    transition: transform 0.15s;
+    font-family: inherit;
 }
 
 .play-button:active {
-    transform: translateY(2px) scale(0.98);
+    transform: scale(0.96);
     box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
