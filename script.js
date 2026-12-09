@@ -1,6 +1,4 @@
 // ========== РАСПИСАНИЕ ==========
-const lessonTimes = ['8:00', '9:05', '10:00', '10:55', '12:00', '13:05', '14:00'];
-
 const scheduleData = {
     'Пн': [
         { time: '8:00', name: 'Разговор о важном' },
@@ -77,18 +75,14 @@ function renderSchedule() {
     lessonsList.innerHTML = '';
     const monday = getMonday(new Date());
     monday.setDate(monday.getDate() + weekOffset * 7);
-    
     const today = new Date();
     const todayDay = dayNames[today.getDay()];
-    
     const weekDays = ['Пн','Вт','Ср','Чт','Пт','Сб'];
     
     weekDays.forEach(day => {
         const daySection = document.createElement('div');
         daySection.className = 'day-section';
-        
         const isToday = day === todayDay && weekOffset === 0;
-        
         const header = document.createElement('div');
         header.className = 'day-header' + (isToday ? ' today' : '');
         header.textContent = `${dayNamesFull[day]} ${isToday ? '(сегодня)' : ''}`;
@@ -110,7 +104,6 @@ function renderSchedule() {
             });
             daySection.appendChild(ul);
         }
-        
         lessonsList.appendChild(daySection);
     });
     
@@ -138,11 +131,9 @@ let currentGame = null;
 function showScreen(name) {
     if (currentGame === 'dino') stopDino();
     if (currentGame === 'blockblast') resetBlockBlast();
-
     Object.values(screens).forEach(s => s.style.display = 'none');
     screens[name].style.display = 'block';
     currentGame = name;
-
     if (name === 'blockblast') setTimeout(initBlockBlast, 50);
     if (name === 'dino') setTimeout(initDino, 50);
 }
@@ -156,10 +147,8 @@ document.getElementById('back-to-games-2').onclick = () => showScreen('menu');
 
 // ========== BLOCK BLAST ==========
 let bbState = null;
-let bbAnimFrame = null;
 
 function resetBlockBlast() {
-    if (bbAnimFrame) cancelAnimationFrame(bbAnimFrame);
     bbState = null;
     const container = document.getElementById('pieces-container');
     if (container) container.innerHTML = '';
@@ -167,13 +156,11 @@ function resetBlockBlast() {
 
 function initBlockBlast() {
     resetBlockBlast();
-
     const canvas = document.getElementById('bb-canvas');
     const ctx = canvas.getContext('2d');
     const SIZE = 8;
     const CELL = canvas.width / SIZE;
     const COLORS = ['#3b82f6','#ef4444','#10b981','#f59e0b','#8b5cf6','#ec4899'];
-
     const grid = Array(SIZE).fill(null).map(() => Array(SIZE).fill(null));
     let score = 0;
     let pieces = [];
@@ -181,42 +168,25 @@ function initBlockBlast() {
     let gameOver = false;
 
     const SHAPES = [
-        [[1]],
-        [[1,1]],
-        [[1],[1]],
-        [[1,1,1]],
-        [[1],[1],[1]],
-        [[1,1],[1,1]],
-        [[1,1,1],[1,1,1],[1,1,1]],
-        [[1,0],[1,1]],
-        [[0,1],[1,1]],
-        [[1,1,1],[1,0,0]],
-        [[1,1],[1,0]],
-        [[1,1,1,1]]
+        [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]],
+        [[1,1],[1,1]], [[1,1,1],[1,1,1],[1,1,1]],
+        [[1,0],[1,1]], [[0,1],[1,1]], [[1,1,1],[1,0,0]],
+        [[1,1],[1,0]], [[1,1,1,1]]
     ];
 
     function randomPiece() {
-        const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-        const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-        return { shape, color };
+        return {
+            shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+            color: COLORS[Math.floor(Math.random() * COLORS.length)]
+        };
     }
 
     function drawGrid() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (let y = 0; y < SIZE; y++) {
             for (let x = 0; x < SIZE; x++) {
-                ctx.fillStyle = '#f1f5f9';
+                ctx.fillStyle = grid[y][x] || '#f1f5f9';
                 ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
-            }
-        }
-        for (let y = 0; y < SIZE; y++) {
-            for (let x = 0; x < SIZE; x++) {
-                if (grid[y][x]) {
-                    ctx.fillStyle = grid[y][x];
-                    ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
-                    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-                    ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, 4);
-                }
             }
         }
     }
@@ -239,17 +209,11 @@ function initBlockBlast() {
                     if (v) {
                         pctx.fillStyle = p.color;
                         pctx.fillRect(offsetX + x * cs + 1, offsetY + y * cs + 1, cs - 2, cs - 2);
-                        pctx.fillStyle = 'rgba(255,255,255,0.3)';
-                        pctx.fillRect(offsetX + x * cs + 1, offsetY + y * cs + 1, cs - 2, 3);
                     }
                 });
             });
             box.appendChild(pc);
-            box.onclick = () => {
-                if (gameOver) return;
-                selectedIdx = idx;
-                drawPieces();
-            };
+            box.onclick = () => { if (!gameOver) { selectedIdx = idx; drawPieces(); } };
             container.appendChild(box);
         });
     }
@@ -278,8 +242,7 @@ function initBlockBlast() {
             if (grid[y].every(c => c)) {
                 grid.splice(y, 1);
                 grid.unshift(Array(SIZE).fill(null));
-                cleared++;
-                y++;
+                cleared++; y++;
             }
         }
         for (let x = 0; x < SIZE; x++) {
@@ -294,11 +257,9 @@ function initBlockBlast() {
 
     function checkGameOver() {
         for (let p of pieces) {
-            for (let y = 0; y < SIZE; y++) {
-                for (let x = 0; x < SIZE; x++) {
+            for (let y = 0; y < SIZE; y++)
+                for (let x = 0; x < SIZE; x++)
                     if (canPlace(p, x, y)) return false;
-                }
-            }
         }
         return true;
     }
@@ -306,25 +267,19 @@ function initBlockBlast() {
     canvas.onclick = (e) => {
         if (selectedIdx < 0 || gameOver) return;
         const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        const x = (e.clientX - rect.left) * scaleX;
-        const y = (e.clientY - rect.top) * scaleY;
+        const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (e.clientY - rect.top) * (canvas.height / rect.height);
         const gx = Math.floor(x / CELL);
         const gy = Math.floor(y / CELL);
         const piece = pieces[selectedIdx];
         const px = gx - Math.floor(piece.shape[0].length / 2);
         const py = gy - Math.floor(piece.shape.length / 2);
-
         if (canPlace(piece, px, py)) {
             placePiece(piece, px, py);
             pieces.splice(selectedIdx, 1);
             selectedIdx = -1;
-            if (pieces.length === 0) {
-                pieces = [randomPiece(), randomPiece(), randomPiece()];
-            }
-            drawGrid();
-            drawPieces();
+            if (pieces.length === 0) pieces = [randomPiece(), randomPiece(), randomPiece()];
+            drawGrid(); drawPieces();
             if (checkGameOver()) {
                 gameOver = true;
                 ctx.fillStyle = 'rgba(0,0,0,0.7)';
@@ -341,8 +296,7 @@ function initBlockBlast() {
 
     bbState = { running: true };
     pieces = [randomPiece(), randomPiece(), randomPiece()];
-    drawGrid();
-    drawPieces();
+    drawGrid(); drawPieces();
 }
 
 // ========== ДИНОЗАВРИК ==========
@@ -357,55 +311,33 @@ function stopDino() {
 
 function initDino() {
     stopDino();
-
     const canvas = document.getElementById('dino-canvas');
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
-
     const dino = { x: 30, y: H - 50, w: 25, h: 30, vy: 0, jumping: false };
     const GRAVITY = 0.6, JUMP = -11;
-    let obstacles = [];
-    let score = 0, speed = 3, timer = 0;
+    let obstacles = [], score = 0, speed = 3, timer = 0;
     let running = true;
 
     function jump() {
-        if (!dino.jumping && running) {
-            dino.jumping = true;
-            dino.vy = JUMP;
-        } else if (!running) {
-            initDino();
-        }
+        if (!dino.jumping && running) { dino.jumping = true; dino.vy = JUMP; }
+        else if (!running) initDino();
     }
-
     canvas.onclick = jump;
     canvas.ontouchstart = (e) => { e.preventDefault(); jump(); };
 
     function loop() {
         if (!running) return;
         ctx.clearRect(0, 0, W, H);
-
-        ctx.fillStyle = '#e0f2fe';
-        ctx.fillRect(0, 0, W, H - 20);
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(0, H - 20, W, 20);
-
+        ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, W, H - 20);
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, H - 20, W, 20);
         if (dino.jumping) {
-            dino.vy += GRAVITY;
-            dino.y += dino.vy;
-            if (dino.y >= H - 50) {
-                dino.y = H - 50;
-                dino.jumping = false;
-                dino.vy = 0;
-            }
+            dino.vy += GRAVITY; dino.y += dino.vy;
+            if (dino.y >= H - 50) { dino.y = H - 50; dino.jumping = false; dino.vy = 0; }
         }
-        ctx.fillStyle = '#3b82f6';
-        ctx.fillRect(dino.x, dino.y, dino.w, dino.h);
-        ctx.fillStyle = 'white';
-        ctx.fillRect(dino.x + 16, dino.y + 6, 5, 5);
-        ctx.fillStyle = 'black';
-        ctx.fillRect(dino.x + 18, dino.y + 7, 3, 3);
-
+        ctx.fillStyle = '#3b82f6'; ctx.fillRect(dino.x, dino.y, dino.w, dino.h);
+        ctx.fillStyle = 'white'; ctx.fillRect(dino.x + 16, dino.y + 6, 5, 5);
+        ctx.fillStyle = 'black'; ctx.fillRect(dino.x + 18, dino.y + 7, 3, 3);
         timer++;
         if (timer > 50 + Math.random() * 60) {
             const h = 15 + Math.random() * 15;
@@ -414,36 +346,26 @@ function initDino() {
         }
         obstacles.forEach(o => {
             o.x -= speed;
-            ctx.fillStyle = '#10b981';
-            ctx.fillRect(o.x, o.y, o.w, o.h);
-            ctx.fillStyle = '#059669';
-            ctx.fillRect(o.x + 2, o.y + 2, 4, o.h - 4);
+            ctx.fillStyle = '#10b981'; ctx.fillRect(o.x, o.y, o.w, o.h);
         });
         obstacles = obstacles.filter(o => o.x + o.w > 0);
-
         for (let o of obstacles) {
             if (dino.x < o.x + o.w - 3 && dino.x + dino.w > o.x + 3 &&
                 dino.y < o.y + o.h && dino.y + dino.h > o.y) {
                 running = false;
-                ctx.fillStyle = 'rgba(0,0,0,0.7)';
-                ctx.fillRect(0, 0, W, H);
-                ctx.fillStyle = 'white';
-                ctx.font = 'bold 22px sans-serif';
-                ctx.textAlign = 'center';
+                ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = 'white'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText('Game Over!', W/2, H/2 - 10);
                 ctx.font = '14px sans-serif';
                 ctx.fillText('Нажми для рестарта', W/2, H/2 + 15);
                 return;
             }
         }
-
         score++;
         if (score % 200 === 0) speed += 0.3;
         document.getElementById('dino-score').textContent = Math.floor(score / 10);
-
         dinoAnimFrame = requestAnimationFrame(loop);
     }
-
     dinoState = { running: true };
     loop();
 }
