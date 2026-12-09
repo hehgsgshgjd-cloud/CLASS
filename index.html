@@ -9,7 +9,8 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Экран расписания -->
+
+    <!-- РАСПИСАНИЕ -->
     <div class="screen" id="schedule-screen">
         <div class="card">
             <div class="card-header">
@@ -22,20 +23,57 @@
                 <span>Хорошего учебного дня!</span>
             </div>
         </div>
-        <button class="nav-btn" id="to-game-btn">🎮 Играть</button>
+        <button class="nav-btn" id="to-games-btn">🎮 Игры</button>
     </div>
 
-    <!-- Экран игры -->
-    <div class="screen" id="game-screen" style="display:none;">
+    <!-- МЕНЮ ИГР -->
+    <div class="screen" id="games-menu-screen" style="display:none;">
+        <div class="card">
+            <div class="card-header">
+                <h1>Выбери игру</h1>
+            </div>
+            <div class="games-grid">
+                <button class="game-card-btn" id="to-blockblast-btn">
+                    <div class="game-icon">🟦</div>
+                    <div class="game-name">Block Blast</div>
+                    <div class="game-desc">Головоломка</div>
+                </button>
+                <button class="game-card-btn" id="to-dino-btn">
+                    <div class="game-icon">🦖</div>
+                    <div class="game-name">Динозаврик</div>
+                    <div class="game-desc">Раннер</div>
+                </button>
+            </div>
+            <button class="nav-btn secondary" id="back-to-schedule-btn">← Расписание</button>
+        </div>
+    </div>
+
+    <!-- BLOCK BLAST -->
+    <div class="screen" id="blockblast-screen" style="display:none;">
+        <div class="game-container">
+            <div class="game-header">
+                <h1>🟦 Block Blast</h1>
+                <div class="score-display">Счёт: <span id="bb-score">0</span></div>
+            </div>
+            <canvas id="bb-canvas" width="320" height="320"></canvas>
+            <div class="pieces-container" id="pieces-container"></div>
+            <div class="game-controls">
+                <button class="nav-btn secondary" id="back-to-games-1">← Меню</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ДИНОЗАВРИК -->
+    <div class="screen" id="dino-screen" style="display:none;">
         <div class="game-container">
             <div class="game-header">
                 <h1>🦖 Динозаврик</h1>
-                <div class="score-display">Счёт: <span id="score">0</span></div>
+                <div class="score-display">Счёт: <span id="dino-score">0</span></div>
             </div>
-            <canvas id="game-canvas" width="300" height="150"></canvas>
+            <canvas id="dino-canvas" width="320" height="160"></canvas>
+            <p class="hint">Нажми на экран для прыжка</p>
             <div class="game-controls">
-                <p class="hint">Нажми на экран или пробел для прыжка</p>
-                <button class="nav-btn secondary" id="to-schedule-btn">← Расписание</button>
+                <button class="nav-btn secondary" id="back-to-games-2">← Меню</button>
             </div>
         </div>
     </div>
