@@ -1,221 +1,82 @@
-* { margin: 0; padding: 0; box-sizing: border-box; }
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мое расписание</title>
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="screen" id="schedule-screen">
+        <div class="card">
+            <div class="card-header">
+                <h1>📅 Мое расписание</h1>
+                <div class="week-selector">
+                    <button class="week-btn" id="prev-week">←</button>
+                    <span id="current-week-label">Эта неделя</span>
+                    <button class="week-btn" id="next-week">→</button>
+                </div>
+            </div>
+            <div class="lessons-container" id="lessons-list"></div>
+            <div class="card-footer">
+                <span class="emoji">📚</span>
+                <span>Хорошего учебного дня!</span>
+            </div>
+        </div>
+        <div class="button-wrapper">
+            <button class="play-button" id="to-games-btn">🎮 ИГРАТЬ</button>
+        </div>
+    </div>
 
-body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: #f0f2f5;
-    min-height: 100vh;
-    padding: 16px;
-}
+    <div class="screen" id="games-menu-screen" style="display:none;">
+        <div class="card">
+            <div class="card-header"><h1>Выбери игру</h1></div>
+            <div class="games-grid">
+                <button class="game-card-btn" id="to-blockblast-btn">
+                    <div class="game-icon">🟦</div>
+                    <div class="game-name">Block Blast</div>
+                    <div class="game-desc">Головоломка</div>
+                </button>
+                <button class="game-card-btn" id="to-dino-btn">
+                    <div class="game-icon">🦖</div>
+                    <div class="game-name">Динозаврик</div>
+                    <div class="game-desc">Раннер</div>
+                </button>
+            </div>
+            <button class="nav-btn secondary" id="back-to-schedule-btn">← Расписание</button>
+        </div>
+    </div>
 
-.screen { width: 100%; max-width: 400px; margin: 0 auto; }
+    <div class="screen" id="blockblast-screen" style="display:none;">
+        <div class="game-container">
+            <div class="game-header">
+                <h1>🟦 Block Blast</h1>
+                <div class="score-display">Счёт: <span id="bb-score">0</span></div>
+            </div>
+            <canvas id="bb-canvas" width="320" height="320"></canvas>
+            <div class="pieces-container" id="pieces-container"></div>
+            <div class="game-controls">
+                <button class="nav-btn secondary" id="back-to-games-1">← Меню</button>
+            </div>
+        </div>
+    </div>
 
-/* === Карточка === */
-.card {
-    background: white;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-}
-.card-header {
-    border-bottom: 2px solid #f0f2f5;
-    padding-bottom: 12px;
-    margin-bottom: 16px;
-}
-.card-header h1 { font-size: 24px; color: #1a1a1a; margin-bottom: 12px; }
+    <div class="screen" id="dino-screen" style="display:none;">
+        <div class="game-container">
+            <div class="game-header">
+                <h1>🦖 Динозаврик</h1>
+                <div class="score-display">Счёт: <span id="dino-score">0</span></div>
+            </div>
+            <canvas id="dino-canvas" width="320" height="160"></canvas>
+            <p class="hint">Нажми для прыжка</p>
+            <div class="game-controls">
+                <button class="nav-btn secondary" id="back-to-games-2">← Меню</button>
+            </div>
+        </div>
+    </div>
 
-/* === Селектор недели === */
-.week-selector {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px;
-    background: #f8fafc;
-    border-radius: 8px;
-}
-.week-btn {
-    background: #3b82f6;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 6px 12px;
-    cursor: pointer;
-    font-size: 16px;
-}
-.week-btn:active { transform: scale(0.95); }
-#current-week-label { font-weight: bold; color: #1a1a1a; font-size: 14px; }
-
-/* === Контейнер уроков === */
-.lessons-container {
-    max-height: 60vh;
-    overflow-y: auto;
-    margin-bottom: 16px;
-}
-
-/* === Дни недели === */
-.day-section {
-    margin-bottom: 16px;
-}
-.day-header {
-    font-size: 16px;
-    font-weight: bold;
-    color: #3b82f6;
-    padding: 8px 0;
-    border-bottom: 2px solid #e2e8f0;
-    margin-bottom: 8px;
-}
-.day-header.today {
-    color: #10b981;
-    border-bottom-color: #10b981;
-}
-.day-lessons {
-    list-style: none;
-}
-.day-lessons li {
-    padding: 10px;
-    border-bottom: 1px solid #f0f2f5;
-    display: flex;
-    justify-content: space-between;
-    font-size: 14px;
-}
-.day-lessons li:last-child { border-bottom: none; }
-.no-lessons {
-    color: #999;
-    font-size: 14px;
-    padding: 8px 0;
-    font-style: italic;
-}
-
-.card-footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #666;
-    font-size: 14px;
-}
-.emoji { font-size: 20px; }
-
-/* === Кнопки === */
-.nav-btn {
-    width: 100%;
-    margin-top: 16px;
-    padding: 16px;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-}
-.nav-btn:active { transform: scale(0.97); }
-.nav-btn.secondary {
-    background: #e2e8f0;
-    color: #334155;
-    box-shadow: none;
-}
-
-/* === Меню игр === */
-.games-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-.game-card-btn {
-    background: #f8fafc;
-    border: 2px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px 10px;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.2s;
-    font-family: inherit;
-}
-.game-card-btn:active {
-    transform: scale(0.95);
-    border-color: #3b82f6;
-    background: #eff6ff;
-}
-.game-icon { font-size: 40px; margin-bottom: 8px; }
-.game-name { font-size: 16px; font-weight: bold; color: #1a1a1a; }
-.game-desc { font-size: 12px; color: #666; margin-top: 4px; }
-
-/* === Игра === */
-.game-container {
-    background: white;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    text-align: center;
-}
-.game-header { margin-bottom: 16px; }
-.game-header h1 { font-size: 24px; color: #1a1a1a; margin-bottom: 8px; }
-.score-display { font-size: 18px; font-weight: bold; color: #3b82f6; }
-canvas {
-    width: 100%;
-    max-width: 320px;
-    height: auto;
-    border: 2px solid #e2e8f0;
-    border-radius: 8px;
-    background: #f8fafc;
-    display: block;
-    margin: 0 auto;
-    cursor: pointer;
-    touch-action: none;
-}
-.hint { font-size: 14px; color: #666; margin: 12px 0; }
-.game-controls { margin-top: 16px; }
-
-/* === Фигуры Block Blast === */
-.pieces-container {
-    display: flex;
-    justify-content: space-around;
-    margin-top: 16px;
-    gap: 8px;
-}
-.piece-box {
-    background: #f1f5f9;
-    border-radius: 8px;
-    padding: 8px;
-    cursor: grab;
-    min-width: 70px;
-    min-height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.piece-box canvas {
-    border: none;
-    background: transparent;
-    width: 60px;
-    height: 60px;
-    cursor: grab;
-}
-
-/* === КНОПКА ИГРАТЬ === */
-.button-wrapper {
-    width: 100%;
-    margin-top: 20px;
-}
-
-.play-button {
-    width: 100%;
-    padding: 22px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    border-radius: 16px;
-    font-size: 22px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.5);
-    letter-spacing: 1px;
-    transition: transform 0.15s;
-    font-family: inherit;
-}
-
-.play-button:active {
-    transform: scale(0.96);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-}
+    <script src="script.js"></script>
+</body>
+</html>
