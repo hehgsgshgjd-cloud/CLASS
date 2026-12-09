@@ -1,221 +1,382 @@
+:root {
+    --bg: #0a0a1a;
+    --text: #ffffff;
+    --text-dim: #a0a0c0;
+    --glass: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --neon-blue: #00d4ff;
+    --neon-purple: #b84dff;
+    --neon-pink: #ff2d95;
+    --neon-green: #00ff88;
+    --neon-orange: #ff8c00;
+    --neon-yellow: #ffdd00;
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+body.light {
+    --bg: #e8eaf6;
+    --text: #1a1a2e;
+    --text-dim: #555;
+    --glass: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.8);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: #f0f2f5;
+    background: var(--bg);
+    color: var(--text);
     min-height: 100vh;
     padding: 16px;
+    transition: background 0.3s, color 0.3s;
+    overflow-x: hidden;
 }
 
-.screen { width: 100%; max-width: 400px; margin: 0 auto; }
-
-/* === Карточка === */
-.card {
-    background: white;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+/* === Фоновые блобы === */
+.bg-blobs {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: -1;
+    overflow: hidden;
 }
-.card-header {
-    border-bottom: 2px solid #f0f2f5;
-    padding-bottom: 12px;
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+    animation: float 15s infinite ease-in-out;
+}
+.blob-1 { width: 300px; height: 300px; background: var(--neon-blue); top: -100px; left: -100px; }
+.blob-2 { width: 250px; height: 250px; background: var(--neon-purple); top: 50%; right: -80px; animation-delay: -5s; }
+.blob-3 { width: 280px; height: 280px; background: var(--neon-pink); bottom: -100px; left: 30%; animation-delay: -10s; }
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -30px) scale(1.1); }
+    66% { transform: translate(-20px, 20px) scale(0.9); }
+}
+
+/* === Шапка === */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 16px;
 }
-.card-header h1 { font-size: 24px; color: #1a1a1a; margin-bottom: 12px; }
+.app-title {
+    font-size: 24px;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.theme-toggle {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    width: 44px; height: 44px;
+    font-size: 20px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s;
+}
+.theme-toggle:active { transform: scale(0.9); }
+
+/* === Навигация === */
+.tab-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 6px;
+    backdrop-filter: blur(20px);
+}
+.tab-btn {
+    flex: 1;
+    padding: 12px 8px;
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.tab-btn.active {
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    color: white;
+    box-shadow: 0 4px 15px rgba(0, 212, 255, 0.4);
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.3s; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* === Glass карточки === */
+.glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(20px);
+    box-shadow: var(--shadow);
+}
+.glass-card h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.glass-card h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: var(--text);
+}
 
 /* === Селектор недели === */
 .week-selector {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px;
-    background: #f8fafc;
-    border-radius: 8px;
+    margin-bottom: 12px;
 }
 .week-btn {
-    background: #3b82f6;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
     color: white;
     border: none;
-    border-radius: 6px;
-    padding: 6px 12px;
+    border-radius: 10px;
+    padding: 8px 14px;
     cursor: pointer;
     font-size: 16px;
+    box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
 }
 .week-btn:active { transform: scale(0.95); }
-#current-week-label { font-weight: bold; color: #1a1a1a; font-size: 14px; }
+#current-week-label { font-weight: bold; font-size: 14px; }
 
-/* === Контейнер уроков === */
-.lessons-container {
-    max-height: 60vh;
-    overflow-y: auto;
-    margin-bottom: 16px;
+/* === Таймер === */
+.next-lesson-timer {
+    text-align: center;
+    padding: 12px;
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(184, 77, 255, 0.1));
+    border-radius: 12px;
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    font-size: 14px;
+}
+.next-lesson-timer .time {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--neon-blue);
+    text-shadow: 0 0 10px var(--neon-blue);
 }
 
-/* === Дни недели === */
-.day-section {
-    margin-bottom: 16px;
-}
+/* === Уроки === */
+.lessons-container { max-height: 60vh; overflow-y: auto; }
+.day-section { margin-bottom: 16px; }
 .day-header {
     font-size: 16px;
     font-weight: bold;
-    color: #3b82f6;
-    padding: 8px 0;
-    border-bottom: 2px solid #e2e8f0;
+    padding: 10px 14px;
+    border-radius: 12px;
     margin-bottom: 8px;
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(184, 77, 255, 0.15));
+    border-left: 4px solid var(--neon-blue);
 }
 .day-header.today {
-    color: #10b981;
-    border-bottom-color: #10b981;
+    background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 212, 255, 0.2));
+    border-left-color: var(--neon-green);
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
 }
-.day-lessons {
-    list-style: none;
-}
+.day-lessons { list-style: none; }
 .day-lessons li {
-    padding: 10px;
-    border-bottom: 1px solid #f0f2f5;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
     display: flex;
     justify-content: space-between;
-    font-size: 14px;
+    align-items: center;
+    backdrop-filter: blur(10px);
+    transition: all 0.2s;
 }
-.day-lessons li:last-child { border-bottom: none; }
+.day-lessons li.current {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+    background: rgba(0, 255, 136, 0.1);
+}
+.day-lessons li .lesson-num {
+    font-weight: bold;
+    color: var(--neon-blue);
+    margin-right: 8px;
+    min-width: 24px;
+}
+.day-lessons li .lesson-time {
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-right: 10px;
+}
+.day-lessons li .lesson-name { flex: 1; }
+.day-lessons li .lesson-icon { font-size: 20px; margin-right: 8px; }
+.day-lessons li .lesson-hw {
+    font-size: 11px;
+    color: var(--neon-orange);
+    margin-left: 8px;
+    padding: 2px 6px;
+    background: rgba(255, 140, 0, 0.15);
+    border-radius: 6px;
+}
 .no-lessons {
-    color: #999;
+    color: var(--text-dim);
     font-size: 14px;
-    padding: 8px 0;
+    padding: 12px;
+    text-align: center;
     font-style: italic;
 }
 
-.card-footer {
+/* === ДЗ === */
+.homework-list { margin-bottom: 16px; }
+.hw-item {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    backdrop-filter: blur(10px);
+}
+.hw-item-header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    color: #666;
-    font-size: 14px;
+    margin-bottom: 8px;
 }
-.emoji { font-size: 20px; }
-
-/* === Кнопки === */
-.nav-btn {
+.hw-item-title { font-weight: bold; color: var(--neon-blue); }
+.hw-item-date { font-size: 12px; color: var(--text-dim); }
+.hw-item-text {
     width: 100%;
-    margin-top: 16px;
-    padding: 16px;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-}
-.nav-btn:active { transform: scale(0.97); }
-.nav-btn.secondary {
-    background: #e2e8f0;
-    color: #334155;
-    box-shadow: none;
-}
-
-/* === Меню игр === */
-.games-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-.game-card-btn {
-    background: #f8fafc;
-    border: 2px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px 10px;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.2s;
-    font-family: inherit;
-}
-.game-card-btn:active {
-    transform: scale(0.95);
-    border-color: #3b82f6;
-    background: #eff6ff;
-}
-.game-icon { font-size: 40px; margin-bottom: 8px; }
-.game-name { font-size: 16px; font-weight: bold; color: #1a1a1a; }
-.game-desc { font-size: 12px; color: #666; margin-top: 4px; }
-
-/* === Игра === */
-.game-container {
-    background: white;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    text-align: center;
-}
-.game-header { margin-bottom: 16px; }
-.game-header h1 { font-size: 24px; color: #1a1a1a; margin-bottom: 8px; }
-.score-display { font-size: 18px; font-weight: bold; color: #3b82f6; }
-canvas {
-    width: 100%;
-    max-width: 320px;
-    height: auto;
-    border: 2px solid #e2e8f0;
-    border-radius: 8px;
-    background: #f8fafc;
-    display: block;
-    margin: 0 auto;
-    cursor: pointer;
-    touch-action: none;
-}
-.hint { font-size: 14px; color: #666; margin: 12px 0; }
-.game-controls { margin-top: 16px; }
-
-/* === Фигуры Block Blast === */
-.pieces-container {
-    display: flex;
-    justify-content: space-around;
-    margin-top: 16px;
-    gap: 8px;
-}
-.piece-box {
-    background: #f1f5f9;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--glass-border);
     border-radius: 8px;
     padding: 8px;
-    cursor: grab;
-    min-width: 70px;
-    min-height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.piece-box canvas {
-    border: none;
-    background: transparent;
-    width: 60px;
-    height: 60px;
-    cursor: grab;
-}
-
-/* === КНОПКА ИГРАТЬ === */
-.button-wrapper {
-    width: 100%;
-    margin-top: 20px;
-}
-
-.play-button {
-    width: 100%;
-    padding: 22px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    border-radius: 16px;
-    font-size: 22px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.5);
-    letter-spacing: 1px;
-    transition: transform 0.15s;
+    color: var(--text);
+    font-size: 14px;
+    resize: vertical;
+    min-height: 50px;
     font-family: inherit;
 }
+body.light .hw-item-text { background: rgba(255,255,255,0.5); }
 
-.play-button:active {
-    transform: scale(0.96);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+.import-card textarea {
+    width: 100%;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--text);
+    font-size: 14px;
+    min-height: 100px;
+    resize: vertical;
+    margin-bottom: 12px;
+    font-family: inherit;
 }
+body.light .import-card textarea { background: rgba(255,255,255,0.5); }
+
+/* === Неоновая кнопка === */
+.neon-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 212, 255, 0.4);
+    transition: all 0.2s;
+}
+.neon-btn:active { transform: scale(0.97); }
+
+/* === Тест === */
+.test-subjects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+}
+.subject-btn {
+    padding: 16px 10px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: all 0.2s;
+}
+.subject-btn:active {
+    transform: scale(0.95);
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+}
+.test-card { text-align: center; }
+.test-progress {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+}
+.test-question {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    min-height: 60px;
+}
+.test-answers { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.answer-btn {
+    padding: 14px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+}
+.answer-btn:active { transform: scale(0.98); }
+.answer-btn.correct {
+    border-color: var(--neon-green);
+    background: rgba(0, 255, 136, 0.2);
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+}
+.answer-btn.wrong {
+    border-color: var(--neon-pink);
+    background: rgba(255, 45, 149, 0.2);
+    box-shadow: 0 0 15px rgba(255, 45, 149, 0.3);
+}
+.test-result {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 16px 0;
+    padding: 16px;
+    border-radius: 12px;
+}
+.test-result.good {
+    background: rgba(0, 255, 136, 0.15);
+    color: var(--neon-green);
+}
+.test-result.bad {
+    background: rgba(255, 45, 149, 0.15);
+    color: var(--neon-pink);
+}
+
+.hint { color: var(--text-dim); font-size: 13px; margin-bottom: 12px; }
