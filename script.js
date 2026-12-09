@@ -1,45 +1,52 @@
 // ========== РАСПИСАНИЕ ==========
+const lessonTimes = ['8:00', '9:05', '10:00', '10:55', '12:00', '13:05', '14:00'];
+
 const scheduleData = {
     'Пн': [
-        { time: '8:30', name: 'Математика' },
-        { time: '9:20', name: 'Русский язык' },
-        { time: '10:20', name: 'Физика' },
-        { time: '11:20', name: 'История' },
-        { time: '12:20', name: 'Английский' }
+        { time: '8:00', name: 'Разговор о важном' },
+        { time: '9:05', name: 'Физра' },
+        { time: '10:00', name: 'Физра' },
+        { time: '10:55', name: 'Алгебра' },
+        { time: '12:00', name: 'Русский язык' },
+        { time: '13:05', name: 'История' },
+        { time: '14:00', name: 'Биология' }
     ],
     'Вт': [
-        { time: '8:30', name: 'Литература' },
-        { time: '9:20', name: 'Математика' },
-        { time: '10:20', name: 'Биология' },
-        { time: '11:20', name: 'География' },
-        { time: '12:20', name: 'Физкультура' }
+        { time: '8:00', name: 'Физика' },
+        { time: '9:05', name: 'Литература' },
+        { time: '10:00', name: 'Геометрия' },
+        { time: '10:55', name: 'Химия' },
+        { time: '12:00', name: 'Английский язык' },
+        { time: '13:05', name: 'География' },
+        { time: '14:00', name: 'Музыка' }
     ],
     'Ср': [
-        { time: '8:30', name: 'Математика' },
-        { time: '9:20', name: 'Русский язык' },
-        { time: '10:20', name: 'Физика' },
-        { time: '11:20', name: 'История' },
-        { time: '12:20', name: 'Английский' }
+        { time: '8:00', name: 'Английский язык' },
+        { time: '9:05', name: 'Русская словесность' },
+        { time: '10:00', name: 'История' },
+        { time: '10:55', name: 'Биология' },
+        { time: '12:00', name: 'ОБЗР' },
+        { time: '13:05', name: 'Алгебра' },
+        { time: '14:00', name: 'Мат. логика' }
     ],
     'Чт': [
-        { time: '8:30', name: 'Химия' },
-        { time: '9:20', name: 'Математика' },
-        { time: '10:20', name: 'Русский язык' },
-        { time: '11:20', name: 'Информатика' },
-        { time: '12:20', name: 'Музыка' }
+        { time: '8:00', name: 'Химия' },
+        { time: '9:05', name: 'География' },
+        { time: '10:00', name: 'Русский язык' },
+        { time: '10:55', name: 'Литература' },
+        { time: '12:00', name: 'Физика' },
+        { time: '13:05', name: 'Геометрия' },
+        { time: '14:00', name: 'Вероятность и статистика' }
     ],
     'Пт': [
-        { time: '8:30', name: 'Физика' },
-        { time: '9:20', name: 'Литература' },
-        { time: '10:20', name: 'Математика' },
-        { time: '11:20', name: 'Английский' },
-        { time: '12:20', name: 'ОБЖ' }
+        { time: '8:00', name: 'История' },
+        { time: '9:05', name: 'Информатика' },
+        { time: '10:00', name: 'Труды' },
+        { time: '10:55', name: 'Английский язык' },
+        { time: '12:00', name: 'Русский язык' },
+        { time: '13:05', name: 'Алгебра' }
     ],
-    'Сб': [
-        { time: '8:30', name: 'Русский язык' },
-        { time: '9:20', name: 'Математика' },
-        { time: '10:20', name: 'История' }
-    ]
+    'Сб': []
 };
 
 const dayNames = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
@@ -91,14 +98,14 @@ function renderSchedule() {
         if (lessons.length === 0) {
             const empty = document.createElement('div');
             empty.className = 'no-lessons';
-            empty.textContent = 'Нет уроков';
+            empty.textContent = 'Выходной 🎉';
             daySection.appendChild(empty);
         } else {
             const ul = document.createElement('ul');
             ul.className = 'day-lessons';
-            lessons.forEach(l => {
+            lessons.forEach((l, i) => {
                 const li = document.createElement('li');
-                li.innerHTML = `<span>${l.time}</span><span>${l.name}</span>`;
+                li.innerHTML = `<span><b>${i+1}.</b> ${l.time}</span><span>${l.name}</span>`;
                 ul.appendChild(li);
             });
             daySection.appendChild(ul);
