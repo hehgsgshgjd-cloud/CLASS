@@ -15,65 +15,62 @@
         <div class="blob blob-3"></div>
     </div>
 
-    <!-- ШАПКА -->
-    <div class="top-bar">
-        <h1 class="app-title">📚 Расписание</h1>
-        <button class="theme-toggle" id="theme-btn">🌙</button>
-    </div>
+    <div class="app-content">
+        <div class="top-bar">
+            <h1 class="app-title">📚 Расписание</h1>
+            <button class="theme-toggle" id="theme-btn">🌙</button>
+        </div>
 
-    <!-- НАВИГАЦИЯ -->
-    <div class="tab-nav">
-        <button class="tab-btn active" data-tab="schedule">📅 Расписание</button>
-        <button class="tab-btn" data-tab="homework">📝 ДЗ</button>
-        <button class="tab-btn" data-tab="test">🧠 Тест</button>
-    </div>
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="schedule">📅 Расписание</button>
+            <button class="tab-btn" data-tab="homework">📝 ДЗ</button>
+            <button class="tab-btn" data-tab="test">🧠 Тест</button>
+        </div>
 
-    <!-- ВКЛАДКА: РАСПИСАНИЕ -->
-    <div class="tab-content active" id="tab-schedule">
-        <div class="glass-card">
-            <div class="week-selector">
-                <button class="week-btn" id="prev-week">←</button>
-                <span id="current-week-label">Эта неделя</span>
-                <button class="week-btn" id="next-week">→</button>
+        <div class="tab-content active" id="tab-schedule">
+            <div class="glass-card">
+                <div class="week-selector">
+                    <button class="week-btn" id="prev-week">←</button>
+                    <span id="current-week-label">Эта неделя</span>
+                    <button class="week-btn" id="next-week">→</button>
+                </div>
+                <div class="next-lesson-timer" id="next-lesson-timer"></div>
             </div>
-            <div class="next-lesson-timer" id="next-lesson-timer"></div>
+            <div class="lessons-container" id="lessons-list"></div>
         </div>
-        <div class="lessons-container" id="lessons-list"></div>
-    </div>
 
-    <!-- ВКЛАДКА: ДЗ -->
-    <div class="tab-content" id="tab-homework">
-        <div class="glass-card">
-            <h2>📝 Домашнее задание</h2>
-            <p class="hint">Нажми на урок, чтобы добавить ДЗ</p>
-        </div>
-        <div class="homework-list" id="homework-list"></div>
-        <div class="glass-card import-card">
-            <h3>📋 Импорт из дневника</h3>
-            <textarea id="import-text" placeholder="Вставь текст из дневника сюда..."></textarea>
-            <button class="neon-btn" id="import-btn">Разобрать</button>
-        </div>
-    </div>
-
-    <!-- ВКЛАДКА: ТЕСТ -->
-    <div class="tab-content" id="tab-test">
-        <div class="glass-card">
-            <h2>🧠 Мини-тест</h2>
-            <div class="test-subjects">
-                <button class="subject-btn" data-subject="math">🧮 Математика</button>
-                <button class="subject-btn" data-subject="russian">📖 Русский</button>
-                <button class="subject-btn" data-subject="english">🇬🇧 Английский</button>
-                <button class="subject-btn" data-subject="physics">⚛️ Физика</button>
-                <button class="subject-btn" data-subject="history">🏛️ История</button>
-                <button class="subject-btn" data-subject="random">🎲 Случайный</button>
+        <div class="tab-content" id="tab-homework">
+            <div class="glass-card">
+                <h2>📝 Домашнее задание</h2>
+                <p class="hint">Пиши ДЗ под каждым уроком</p>
+            </div>
+            <div class="homework-list" id="homework-list"></div>
+            <div class="glass-card import-card">
+                <h3>📋 Импорт из дневника</h3>
+                <textarea id="import-text" placeholder="Вставь текст из дневника сюда..."></textarea>
+                <button class="neon-btn" id="import-btn">Разобрать</button>
             </div>
         </div>
-        <div class="glass-card test-card" id="test-card" style="display:none;">
-            <div class="test-progress" id="test-progress"></div>
-            <div class="test-question" id="test-question"></div>
-            <div class="test-answers" id="test-answers"></div>
-            <div class="test-result" id="test-result"></div>
-            <button class="neon-btn" id="test-next" style="display:none;">Следующий →</button>
+
+        <div class="tab-content" id="tab-test">
+            <div class="glass-card">
+                <h2>🧠 Мини-тест</h2>
+                <div class="test-subjects">
+                    <button class="subject-btn" data-subject="math">🧮 Математика</button>
+                    <button class="subject-btn" data-subject="russian">📖 Русский</button>
+                    <button class="subject-btn" data-subject="english">🇬🇧 Английский</button>
+                    <button class="subject-btn" data-subject="physics">⚛️ Физика</button>
+                    <button class="subject-btn" data-subject="history">🏛️ История</button>
+                    <button class="subject-btn" data-subject="random">🎲 Случайный</button>
+                </div>
+            </div>
+            <div class="glass-card test-card" id="test-card" style="display:none;">
+                <div class="test-progress" id="test-progress"></div>
+                <div class="test-question" id="test-question"></div>
+                <div class="test-answers" id="test-answers"></div>
+                <div class="test-result" id="test-result"></div>
+                <button class="neon-btn" id="test-next" style="display:none;">Следующий →</button>
+            </div>
         </div>
     </div>
 
