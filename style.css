@@ -4,14 +4,12 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background: #f0f2f5;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
     padding: 16px;
 }
 
-.screen { width: 100%; max-width: 400px; }
+.screen { width: 100%; max-width: 400px; margin: 0 auto; }
 
+/* === Карточка === */
 .card {
     background: white;
     border-radius: 16px;
@@ -23,61 +21,68 @@ body {
     padding-bottom: 12px;
     margin-bottom: 16px;
 }
-.card-header h1 { font-size: 24px; color: #1a1a1a; margin-bottom: 8px; }
-.week-dates { font-size: 14px; color: #666; }
+.card-header h1 { font-size: 24px; color: #1a1a1a; margin-bottom: 12px; }
 
-/* === Табы дней недели === */
-.day-tabs {
+/* === Селектор недели === */
+.week-selector {
     display: flex;
-    gap: 6px;
-    margin-bottom: 16px;
-    overflow-x: auto;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    background: #f8fafc;
+    border-radius: 8px;
 }
-.day-tab {
-    flex: 1;
-    min-width: 44px;
-    padding: 10px 4px;
-    background: #f1f5f9;
-    border: 2px solid transparent;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: bold;
-    color: #64748b;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.2s;
-    font-family: inherit;
-}
-.day-tab.active {
+.week-btn {
     background: #3b82f6;
     color: white;
-    border-color: #3b82f6;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
 }
-.day-tab.today {
-    border-color: #8b5cf6;
+.week-btn:active { transform: scale(0.95); }
+#current-week-label { font-weight: bold; color: #1a1a1a; font-size: 14px; }
+
+/* === Контейнер уроков === */
+.lessons-container {
+    max-height: 60vh;
+    overflow-y: auto;
+    margin-bottom: 16px;
 }
 
-/* === Список уроков === */
-.lessons-list { list-style: none; margin-bottom: 16px; min-height: 120px; }
-.lessons-list li {
-    padding: 12px;
+/* === Дни недели === */
+.day-section {
+    margin-bottom: 16px;
+}
+.day-header {
+    font-size: 16px;
+    font-weight: bold;
+    color: #3b82f6;
+    padding: 8px 0;
+    border-bottom: 2px solid #e2e8f0;
+    margin-bottom: 8px;
+}
+.day-header.today {
+    color: #10b981;
+    border-bottom-color: #10b981;
+}
+.day-lessons {
+    list-style: none;
+}
+.day-lessons li {
+    padding: 10px;
     border-bottom: 1px solid #f0f2f5;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-}
-.lessons-list li:last-child { border-bottom: none; }
-.lessons-list .time {
-    color: #3b82f6;
-    font-weight: bold;
     font-size: 14px;
 }
-.lessons-list .name { color: #1a1a1a; font-size: 15px; }
-.empty-day {
-    text-align: center;
-    color: #94a3b8;
-    padding: 30px 0;
-    font-size: 16px;
+.day-lessons li:last-child { border-bottom: none; }
+.no-lessons {
+    color: #999;
+    font-size: 14px;
+    padding: 8px 0;
+    font-style: italic;
 }
 
 .card-footer {
@@ -89,6 +94,7 @@ body {
 }
 .emoji { font-size: 20px; }
 
+/* === Кнопки === */
 .nav-btn {
     width: 100%;
     margin-top: 16px;
@@ -109,6 +115,7 @@ body {
     box-shadow: none;
 }
 
+/* === Меню игр === */
 .games-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -134,6 +141,7 @@ body {
 .game-name { font-size: 16px; font-weight: bold; color: #1a1a1a; }
 .game-desc { font-size: 12px; color: #666; margin-top: 4px; }
 
+/* === Игра === */
 .game-container {
     background: white;
     border-radius: 16px;
@@ -159,6 +167,7 @@ canvas {
 .hint { font-size: 14px; color: #666; margin: 12px 0; }
 .game-controls { margin-top: 16px; }
 
+/* === Фигуры Block Blast === */
 .pieces-container {
     display: flex;
     justify-content: space-around;
@@ -169,23 +178,27 @@ canvas {
     background: #f1f5f9;
     border-radius: 8px;
     padding: 8px;
-    cursor: pointer;
+    cursor: grab;
     min-width: 70px;
     min-height: 70px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid transparent;
 }
 .piece-box canvas {
     border: none;
     background: transparent;
     width: 60px;
     height: 60px;
-    cursor: pointer;
+    cursor: grab;
 }
 
-.button-wrapper { width: 100%; margin-top: 20px; }
+/* === КНОПКА ИГРАТЬ === */
+.button-wrapper {
+    width: 100%;
+    margin-top: 20px;
+}
+
 .play-button {
     width: 100%;
     padding: 22px;
@@ -201,6 +214,7 @@ canvas {
     transition: transform 0.15s;
     font-family: inherit;
 }
+
 .play-button:active {
     transform: scale(0.96);
     box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
