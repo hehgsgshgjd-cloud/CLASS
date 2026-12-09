@@ -12,7 +12,6 @@ body {
 
 .screen { width: 100%; max-width: 400px; }
 
-/* === Карточка === */
 .card {
     background: white;
     border-radius: 16px;
@@ -26,14 +25,61 @@ body {
 }
 .card-header h1 { font-size: 24px; color: #1a1a1a; margin-bottom: 8px; }
 .week-dates { font-size: 14px; color: #666; }
-.lessons-list { list-style: none; margin-bottom: 16px; }
+
+/* === Табы дней недели === */
+.day-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+}
+.day-tab {
+    flex: 1;
+    min-width: 44px;
+    padding: 10px 4px;
+    background: #f1f5f9;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #64748b;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+.day-tab.active {
+    background: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+}
+.day-tab.today {
+    border-color: #8b5cf6;
+}
+
+/* === Список уроков === */
+.lessons-list { list-style: none; margin-bottom: 16px; min-height: 120px; }
 .lessons-list li {
     padding: 12px;
     border-bottom: 1px solid #f0f2f5;
     display: flex;
     justify-content: space-between;
+    align-items: center;
 }
 .lessons-list li:last-child { border-bottom: none; }
+.lessons-list .time {
+    color: #3b82f6;
+    font-weight: bold;
+    font-size: 14px;
+}
+.lessons-list .name { color: #1a1a1a; font-size: 15px; }
+.empty-day {
+    text-align: center;
+    color: #94a3b8;
+    padding: 30px 0;
+    font-size: 16px;
+}
+
 .card-footer {
     display: flex;
     align-items: center;
@@ -43,7 +89,6 @@ body {
 }
 .emoji { font-size: 20px; }
 
-/* === Кнопки навигации === */
 .nav-btn {
     width: 100%;
     margin-top: 16px;
@@ -64,7 +109,6 @@ body {
     box-shadow: none;
 }
 
-/* === Меню игр === */
 .games-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -90,7 +134,6 @@ body {
 .game-name { font-size: 16px; font-weight: bold; color: #1a1a1a; }
 .game-desc { font-size: 12px; color: #666; margin-top: 4px; }
 
-/* === Игра === */
 .game-container {
     background: white;
     border-radius: 16px;
@@ -116,7 +159,6 @@ canvas {
 .hint { font-size: 14px; color: #666; margin: 12px 0; }
 .game-controls { margin-top: 16px; }
 
-/* === Фигуры Block Blast === */
 .pieces-container {
     display: flex;
     justify-content: space-around;
@@ -127,27 +169,23 @@ canvas {
     background: #f1f5f9;
     border-radius: 8px;
     padding: 8px;
-    cursor: grab;
+    cursor: pointer;
     min-width: 70px;
     min-height: 70px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border: 2px solid transparent;
 }
 .piece-box canvas {
     border: none;
     background: transparent;
     width: 60px;
     height: 60px;
-    cursor: grab;
+    cursor: pointer;
 }
 
-/* === КНОПКА ИГРАТЬ (исправлено!) === */
-.button-wrapper {
-    width: 100%;
-    margin-top: 20px;
-}
-
+.button-wrapper { width: 100%; margin-top: 20px; }
 .play-button {
     width: 100%;
     padding: 22px;
@@ -163,7 +201,6 @@ canvas {
     transition: transform 0.15s;
     font-family: inherit;
 }
-
 .play-button:active {
     transform: scale(0.96);
     box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
